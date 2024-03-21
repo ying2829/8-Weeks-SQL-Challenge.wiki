@@ -46,4 +46,4 @@ FROM plan_time;`
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/0d859e1d-4635-415f-afc2-883da09f2bb5)
 
 **Summary:**
-Four paths have been conducted within these 8 customers. And, 50% of customer will considerate to change the plan twice a
+Four paths have been conducted within these 8 customers. And, every customer continued with another plan after 7 days of free trial. 25% of customers canceled the plan. And, 50% of customers 
