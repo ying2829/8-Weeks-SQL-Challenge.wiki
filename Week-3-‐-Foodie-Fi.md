@@ -2,7 +2,7 @@ Welcome to the Week-3---Foodie-Fi
 
 ### A. Customer Journey
 
-Question 1 :Based off the 8 sample customers provided in the sample from the subscriptions table, write a brief description about each customer’s onboarding journey.Try to keep it as short as possible - you may also want to run some sort of join to make your explanations a bit easier!
+Q1: Based off the 8 sample customers provided in the sample from the subscriptions table, write a brief description about each customer’s onboarding journey.Try to keep it as short as possible - you may also want to run some sort of join to make your explanations a bit easier!
 
 Create Raw data to analyse the following questions:
 1. customer changing plan journey, how many routes happened within these 8 customers?
@@ -46,4 +46,18 @@ FROM plan_time;`
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/0d859e1d-4635-415f-afc2-883da09f2bb5)
 
 **Summary:**
-Four paths have been conducted within these 8 customers. And, every customer continued with another plan after 7 days of free trial. 25% of customers canceled the plan. And, 50% of customers 
+Four paths have been conducted within these 8 customers. And, every customer continued with another plan after 7 days of free trial. 25% of customers cancelled the plan. And, 50% of customers changed plans twice.
+
+### B. Data Analysis Questions
+
+Q1. How many customers has Foodie-Fi ever had?
+Q2. What is the monthly distribution of trial plan start_date values for our dataset - use the start of the month as the group by value
+Q3. What plan start_date values occur after the year 2020 for our dataset? Show the breakdown by count of events for each plan_name
+Q4. What is the customer count and percentage of customers who have churned rounded to 1 decimal place?
+Q5. How many customers have churned straight after their initial free trial - what percentage is this rounded to the nearest whole number?
+Q6. What is the number and percentage of customer plans after their initial free trial?
+Q7. What is the customer count and percentage breakdown of all 5 plan_name values at 2020-12-31?
+Q8. How many customers have upgraded to an annual plan in 2020?
+Q9. How many days on average does it take for a customer to an annual plan from the day they join Foodie-Fi?
+Q10. Can you further breakdown this average value into 30 day periods (i.e. 0-30 days, 31-60 days etc)
+Q11. How many customers downgraded from a pro monthly to a basic monthly plan in 2020?
