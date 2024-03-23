@@ -85,6 +85,16 @@ HAVING category="now"`
 
 Q4. What is the customer count and percentage of customers who have churned rounded to 1 decimal place?
 
+For this one, we all know that all the customers need to start with a trial plan, so I use the count of the trial to know the total mount of the customer is 1000.
+
+`SELECT plan_name, COUNT(*) AS total,
+CONCAT(ROUND(COUNT(*)/1000*100,1),"%") AS percentage
+FROM subscriptions
+JOIN plans USING(plan_id)
+GROUP BY plan_name;
+`
+
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/15b7af01-645b-4958-a4e1-77bb263890d2)
 
 Q5. How many customers have churned straight after their initial free trial - what percentage is this rounded to the nearest whole number?
 Q6. What is the number and percentage of customer plans after their initial free trial?
