@@ -26,6 +26,7 @@ Then we can find out only four paths have been conducted within these 8 customer
 `SELECT customer_map,COUNT(customer_map)
 FROM customer_journey
 GROUP BY customer_map`
+
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/dc588336-e277-4214-8698-01cc543bd172)
 
 
@@ -37,12 +38,14 @@ SUBSTRING(time_diff,1,10)AS first_register,
 SUBSTRING(time_diff,12,10) AS second_change,
 SUBSTRING(time_diff,23,10) AS third_change
 FROM customer_journey;`
+
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/e1e1bafd-7374-4968-8af3-b7ac00a92a14)
 
 And then, I would suggest to do some calculation:
 `SELECT customer_id,datediff(second_change,first_register) AS transform_1,
 DATEDIFF(third_change,second_change) AS transform_2
 FROM plan_time;`
+
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/0d859e1d-4635-415f-afc2-883da09f2bb5)
 
 **Summary:**
@@ -59,9 +62,30 @@ FROM subscriptions`
 
 Q2. What is the monthly distribution of trial plan start_date values for our dataset - use the start of the month as the group by value
 
+`USE foodie_fi;
+SELECT MONTH(start_date) AS month_trial,plan_name,COUNT(customer_id) AS number_customer
+FROM subscriptions
+JOIN plans USING(plan_id)
+GROUP BY month_trial,plan_name 
+HAVING plan_name="trial"
+ORDER BY month_trial`
+
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/cb293502-2acc-41b9-bd4f-c1524dcd477b)
 
 Q3. What plan start_date values occur after the year 2020 for our dataset? Show the breakdown by count of events for each plan_name
+
+`SELECT plan_name,COUNT(plan_name) AS number,
+IF (start_date>"2020-12-30", "now","archieve") AS category
+FROM subscriptions
+JOIN plans USING(plan_id)
+GROUP BY plan_name, category
+HAVING category="now"`
+
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/cbea49b0-7269-4cb6-84b8-aa5be1d34d57)
+
 Q4. What is the customer count and percentage of customers who have churned rounded to 1 decimal place?
+
+
 Q5. How many customers have churned straight after their initial free trial - what percentage is this rounded to the nearest whole number?
 Q6. What is the number and percentage of customer plans after their initial free trial?
 Q7. What is the customer count and percentage breakdown of all 5 plan_name values at 2020-12-31?
