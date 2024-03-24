@@ -96,10 +96,37 @@ GROUP BY plan_name;
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/15b7af01-645b-4958-a4e1-77bb263890d2)
 
-Q5. How many customers have churned straight after their initial free trial - what percentage is this rounded to the nearest whole number?
-Q6. What is the number and percentage of customer plans after their initial free trial?
-Q7. What is the customer count and percentage breakdown of all 5 plan_name values at 2020-12-31?
-Q8. How many customers have upgraded to an annual plan in 2020?
+Q5/6. How many customers have churned straight after their initial free trial - what percentage is this rounded to the nearest whole number?/ What is the number and percentage of customer plans after their initial free trial?
+
+Again, we all know the total amount of the customer is 1000, so it would be easier to combine the code from questions 1 and 3 from the A part. And then, deleted the having clause.
+
+`CREATE OR REPLACE VIEW total_customer AS
+SELECT customer_id,GROUP_CONCAT(plan_name SEPARATOR' - ') AS customer_map, 
+GROUP_CONCAT(start_date SEPARATOR',') AS time_diff,
+SUM(price) AS total_paid
+FROM subscriptions 
+JOIN plans USING (plan_id)
+GROUP BY customer_id;
+SELECT customer_map,CONCAT(ROUND(COUNT(customer_map)/1000*100,1),"%") as percentage
+FROM total_customer 
+GROUP BY customer_map`
+
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/d3e528ac-1c00-43bc-8636-ea0c66d08f27)
+
+Q7/8. What is the customer count and percentage breakdown of all 5 plan_name values at 2020-12-31?/ How many customers have upgraded to an annual plan in 2020?
+
+
+`SELECT plan_name,COUNT(plan_name) AS total_number, CONCAT(ROUND(COUNT(plan_name)/1000*100,1),"%") AS percentage,
+IF(start_date<="2020-12-31","Archive","Now") AS category
+FROM subscriptions
+JOIN plans USING (plan_id)
+GROUP BY plan_name,category
+HAVING category="Archive"`
+
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/0747e896-6b98-421b-8192-cc63a6b9143d)
+
 Q9. How many days on average does it take for a customer to an annual plan from the day they join Foodie-Fi?
+
+
 Q10. Can you further breakdown this average value into 30 day periods (i.e. 0-30 days, 31-60 days etc)
 Q11. How many customers downgraded from a pro monthly to a basic monthly plan in 2020?
