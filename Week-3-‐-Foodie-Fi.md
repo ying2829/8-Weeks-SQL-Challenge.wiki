@@ -127,6 +127,20 @@ HAVING category="Archive"`
 
 Q9. How many days on average does it take for a customer to an annual plan from the day they join Foodie-Fi?
 
+`CREATE OR REPLACE VIEW trial_plan AS
+SELECT customer_id,start_date AS trial_date
+FROM subscriptions
+WHERE plan_id=0;
+CREATE OR REPLACE VIEW pro_plan AS
+SELECT customer_id,start_date AS pro_date
+FROM subscriptions
+WHERE plan_id=3;
+SELECT ROUND(AVG(DATEDIFF(pro_date,trial_date)),1) AS upgrade
+FROM trial_plan t
+JOIN pro_plan p USING(customer_id)`
+
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/0cc5d206-089d-4351-ad50-f46b805e9dfd)
+
 
 Q10. Can you further breakdown this average value into 30 day periods (i.e. 0-30 days, 31-60 days etc)
 Q11. How many customers downgraded from a pro monthly to a basic monthly plan in 2020?
