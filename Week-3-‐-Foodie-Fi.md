@@ -143,4 +143,22 @@ JOIN pro_plan p USING(customer_id)`
 
 
 Q10. Can you further breakdown this average value into 30 day periods (i.e. 0-30 days, 31-60 days etc)
+
+
 Q11. How many customers downgraded from a pro monthly to a basic monthly plan in 2020?
+
+`CREATE OR REPLACE VIEW basic_plan AS
+SELECT customer_id,start_date AS basic_date
+FROM subscriptions
+WHERE plan_id=1;
+CREATE OR REPLACE VIEW prmonthly_plan AS
+SELECT customer_id,start_date AS prmonthly_date
+FROM subscriptions
+WHERE plan_id=2;
+SELECT
+COUNT(IF(basic_date>prmonthly_date,1,Null)) AS downgrade
+FROM basic_plan 
+JOIN prmonthly_plan  USING(customer_id)
+WHERE basic_date<"2021-01-01" AND prmonthly_date<"2021-01-01"`
+
+There is no customer downgraded from pro monthly to basic monthly in 2020.
