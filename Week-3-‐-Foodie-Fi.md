@@ -144,6 +144,28 @@ JOIN pro_plan p USING(customer_id)`
 
 Q10. Can you further breakdown this average value into 30 day periods (i.e. 0-30 days, 31-60 days etc)
 
+`USE foodie_fi;
+SELECT 
+CASE WHEN DATEDIFF(pro_date,trial_date)<=30 THEN "0-30 days"
+WHEN  DATEDIFF(pro_date,trial_date)>30 AND DATEDIFF(pro_date,trial_date)<=60 THEN "30-60 days"
+WHEN DATEDIFF(pro_date,trial_date)>60 AND DATEDIFF(pro_date,trial_date)<=90 THEN "60-90 days"
+WHEN DATEDIFF(pro_date,trial_date)>90 AND DATEDIFF(pro_date,trial_date)<=120 THEN "90-120 days"
+WHEN DATEDIFF(pro_date,trial_date)>120 AND DATEDIFF(pro_date,trial_date)<=150 THEN "120-150 days"
+WHEN DATEDIFF(pro_date,trial_date)>150 AND DATEDIFF(pro_date,trial_date)<=180 THEN "150-180 days"
+WHEN DATEDIFF(pro_date,trial_date)>180 AND DATEDIFF(pro_date,trial_date)<=210 THEN "180-210 days"
+WHEN DATEDIFF(pro_date,trial_date)>210 AND DATEDIFF(pro_date,trial_date)<=240 THEN "210-240 days"
+WHEN DATEDIFF(pro_date,trial_date)>240 AND DATEDIFF(pro_date,trial_date)<=270 THEN "240-270 days"
+WHEN DATEDIFF(pro_date,trial_date)>270 AND DATEDIFF(pro_date,trial_date)<=300 THEN "270-300 days"
+WHEN DATEDIFF(pro_date,trial_date)>300 AND DATEDIFF(pro_date,trial_date)<=330 THEN "300-330 days"
+ELSE "330-360 days"
+END AS bucket,
+COUNT(*) AS customer_count
+FROM trial_plan t
+JOIN pro_plan p USING(customer_id)
+GROUP BY bucket
+ORDER BY bucket
+`
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/3eac5304-4c39-4516-aa7d-95895b12d8ba)
 
 Q11. How many customers downgraded from a pro monthly to a basic monthly plan in 2020?
 
