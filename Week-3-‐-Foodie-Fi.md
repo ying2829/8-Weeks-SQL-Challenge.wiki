@@ -208,3 +208,22 @@ WHERE basic_date<"2021-01-01" AND prmonthly_date<"2021-01-01"
 ```
 
 There is no customer downgraded from pro monthly to basic monthly in 2020.
+
+### C. Challenge Payment Question
+The Foodie-Fi team wants you to create a new payments table for the year 2020 that includes amounts paid by each customer in the subscriptions table with the following requirements:
+
+* monthly payments always occur on the same day of month as the original start_date of any monthly paid plan
+* upgrades from basic to monthly or pro plans are reduced by the current paid amount in that month and start immediately
+* upgrades from pro monthly to pro annual are paid at the end of the current billing period and also starts at the end of the month period
+* once a customer churns they will no longer make payments
+
+Ans:
+So, if we need to create a table for payment for 2020, I will suggest that we create and define the payment methods which is:
+
+```mysql
+CREATE TABLE IF NOT EXISTS payment(
+payment_id INT PRIMARY KEY AUTO_INCREMENT,
+payment_name VARCHAR(50));
+```
+
+And then, we need to insert the data inside the table. According to the first request, 
