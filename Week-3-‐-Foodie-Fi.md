@@ -11,41 +11,50 @@ Create Raw data to analyse the following questions:
 
 **Ans 1/3:**
 ```mysql
-`CREATE OR REPLACE VIEW customer_journey AS
+CREATE OR REPLACE VIEW customer_journey AS
 SELECT customer_id,GROUP_CONCAT(plan_name SEPARATOR' - ') AS customer_map, 
 GROUP_CONCAT(start_date SEPARATOR',') AS time_diff,
 SUM(price) AS total_paid
 FROM subscriptions 
 JOIN plans USING (plan_id)
 GROUP BY customer_id
-HAVING customer_id<=8;`
+HAVING customer_id<=8;
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/ecd2c8e2-29eb-4b43-9884-f7bc6640d30d)
 
 
 Then we can find out only four paths have been conducted within these 8 customers. Which by use the following:
-`SELECT customer_map,COUNT(customer_map)
+
+```mysql
+SELECT customer_map,COUNT(customer_map)
 FROM customer_journey
-GROUP BY customer_map`
+GROUP BY customer_map
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/dc588336-e277-4214-8698-01cc543bd172)
 
 
 **Ans 2:**
 By creating a view named as time change, we can see how much time each customer takes to change a plan. 
-`CREATE OR REPLACE VIEW plan_time AS
+
+```mysql
+CREATE OR REPLACE VIEW plan_time AS
 SELECT customer_id,
 SUBSTRING(time_diff,1,10)AS first_register,
 SUBSTRING(time_diff,12,10) AS second_change,
 SUBSTRING(time_diff,23,10) AS third_change
-FROM customer_journey;`
+FROM customer_journey;
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/e1e1bafd-7374-4968-8af3-b7ac00a92a14)
 
 And then, I would suggest to do some calculation:
-`SELECT customer_id,datediff(second_change,first_register) AS transform_1,
+```mysql
+SELECT customer_id,datediff(second_change,first_register) AS transform_1,
 DATEDIFF(third_change,second_change) AS transform_2
-FROM plan_time;`
+FROM plan_time;
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/0d859e1d-4635-415f-afc2-883da09f2bb5)
 
@@ -56,31 +65,36 @@ Four paths have been conducted within these 8 customers. And, every customer con
 
 Q1. How many customers has Foodie-Fi ever had?
 
-`SELECT COUNT(DISTINCT(customer_id))
-FROM subscriptions`
-
+```mysql
+SELECT COUNT(DISTINCT(customer_id))
+FROM subscriptions
+```
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/29689c74-7e3a-4f0d-8738-3518ea499287)
 
 Q2. What is the monthly distribution of trial plan start_date values for our dataset - use the start of the month as the group by value
 
-`USE foodie_fi;
+```mysql
+USE foodie_fi;
 SELECT MONTH(start_date) AS month_trial,plan_name,COUNT(customer_id) AS number_customer
 FROM subscriptions
 JOIN plans USING(plan_id)
 GROUP BY month_trial,plan_name 
 HAVING plan_name="trial"
-ORDER BY month_trial`
+ORDER BY month_trial
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/cb293502-2acc-41b9-bd4f-c1524dcd477b)
 
 Q3. What plan start_date values occur after the year 2020 for our dataset? Show the breakdown by count of events for each plan_name
 
-`SELECT plan_name,COUNT(plan_name) AS number,
+```mysql
+SELECT plan_name,COUNT(plan_name) AS number,
 IF (start_date>"2020-12-30", "now","archieve") AS category
 FROM subscriptions
 JOIN plans USING(plan_id)
 GROUP BY plan_name, category
-HAVING category="now"`
+HAVING category="now"
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/cbea49b0-7269-4cb6-84b8-aa5be1d34d57)
 
@@ -88,12 +102,13 @@ Q4. What is the customer count and percentage of customers who have churned roun
 
 For this one, we all know that all the customers need to start with a trial plan, so I use the count of the trial to know the total mount of the customer is 1000.
 
-`SELECT plan_name, COUNT(*) AS total,
+```mysql
+SELECT plan_name, COUNT(*) AS total,
 CONCAT(ROUND(COUNT(*)/1000*100,1),"%") AS percentage
 FROM subscriptions
 JOIN plans USING(plan_id)
 GROUP BY plan_name;
-`
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/15b7af01-645b-4958-a4e1-77bb263890d2)
 
@@ -101,7 +116,8 @@ Q5/6. How many customers have churned straight after their initial free trial - 
 
 Again, we all know the total amount of the customer is 1000, so it would be easier to combine the code from questions 1 and 3 from the A part. And then, deleted the having clause.
 
-`CREATE OR REPLACE VIEW total_customer AS
+```mysql
+CREATE OR REPLACE VIEW total_customer AS
 SELECT customer_id,GROUP_CONCAT(plan_name SEPARATOR' - ') AS customer_map, 
 GROUP_CONCAT(start_date SEPARATOR',') AS time_diff,
 SUM(price) AS total_paid
@@ -110,25 +126,28 @@ JOIN plans USING (plan_id)
 GROUP BY customer_id;
 SELECT customer_map,CONCAT(ROUND(COUNT(customer_map)/1000*100,1),"%") as percentage
 FROM total_customer 
-GROUP BY customer_map`
+GROUP BY customer_map
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/d3e528ac-1c00-43bc-8636-ea0c66d08f27)
 
 Q7/8. What is the customer count and percentage breakdown of all 5 plan_name values at 2020-12-31?/ How many customers have upgraded to an annual plan in 2020?
 
-
-`SELECT plan_name,COUNT(plan_name) AS total_number, CONCAT(ROUND(COUNT(plan_name)/1000*100,1),"%") AS percentage,
+```mysql
+SELECT plan_name,COUNT(plan_name) AS total_number, CONCAT(ROUND(COUNT(plan_name)/1000*100,1),"%") AS percentage,
 IF(start_date<="2020-12-31","Archive","Now") AS category
 FROM subscriptions
 JOIN plans USING (plan_id)
 GROUP BY plan_name,category
-HAVING category="Archive"`
+HAVING category="Archive"
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/0747e896-6b98-421b-8192-cc63a6b9143d)
 
 Q9. How many days on average does it take for a customer to an annual plan from the day they join Foodie-Fi?
 
-`CREATE OR REPLACE VIEW trial_plan AS
+```mysql
+CREATE OR REPLACE VIEW trial_plan AS
 SELECT customer_id,start_date AS trial_date
 FROM subscriptions
 WHERE plan_id=0;
@@ -138,14 +157,16 @@ FROM subscriptions
 WHERE plan_id=3;
 SELECT ROUND(AVG(DATEDIFF(pro_date,trial_date)),1) AS upgrade
 FROM trial_plan t
-JOIN pro_plan p USING(customer_id)`
+JOIN pro_plan p USING(customer_id)
+```
 
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/0cc5d206-089d-4351-ad50-f46b805e9dfd)
 
 
 Q10. Can you further breakdown this average value into 30 day periods (i.e. 0-30 days, 31-60 days etc)
 
-`USE foodie_fi;
+```mysql
+USE foodie_fi;
 SELECT 
 CASE WHEN DATEDIFF(pro_date,trial_date)<=30 THEN "0-30 days"
 WHEN  DATEDIFF(pro_date,trial_date)>30 AND DATEDIFF(pro_date,trial_date)<=60 THEN "30-60 days"
@@ -165,12 +186,13 @@ FROM trial_plan t
 JOIN pro_plan p USING(customer_id)
 GROUP BY bucket
 ORDER BY bucket
-`
+```
 ![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/3eac5304-4c39-4516-aa7d-95895b12d8ba)
 
 Q11. How many customers downgraded from a pro monthly to a basic monthly plan in 2020?
 
-`CREATE OR REPLACE VIEW basic_plan AS
+```mysql
+CREATE OR REPLACE VIEW basic_plan AS
 SELECT customer_id,start_date AS basic_date
 FROM subscriptions
 WHERE plan_id=1;
@@ -182,6 +204,7 @@ SELECT
 COUNT(IF(basic_date>prmonthly_date,1,Null)) AS downgrade
 FROM basic_plan 
 JOIN prmonthly_plan  USING(customer_id)
-WHERE basic_date<"2021-01-01" AND prmonthly_date<"2021-01-01"`
+WHERE basic_date<"2021-01-01" AND prmonthly_date<"2021-01-01"
+```
 
 There is no customer downgraded from pro monthly to basic monthly in 2020.
