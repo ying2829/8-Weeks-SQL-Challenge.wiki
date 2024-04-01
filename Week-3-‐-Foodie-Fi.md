@@ -10,6 +10,7 @@ Create Raw data to analyse the following questions:
 3. How much does we earn from each customer?
 
 **Ans 1/3:**
+```mysql
 `CREATE OR REPLACE VIEW customer_journey AS
 SELECT customer_id,GROUP_CONCAT(plan_name SEPARATOR' - ') AS customer_map, 
 GROUP_CONCAT(start_date SEPARATOR',') AS time_diff,
