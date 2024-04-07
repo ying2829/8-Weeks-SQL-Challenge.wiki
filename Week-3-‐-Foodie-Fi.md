@@ -218,12 +218,48 @@ The Foodie-Fi team wants you to create a new payments table for the year 2020 th
 * once a customer churns they will no longer make payments
 
 Ans:
-So, if we need to create a table for payment for 2020, I will suggest that we create and define the payment methods which is:
+So, if we need to create a table for payment for 2020, I will suggest that we need to fetch the data with the following requests which is:
+
+1. All the data should within 2020
+2. Eliminate the "trial" and "churn" because there is no payment will be made
+3. Fetch the date when the customer changed the plan
 
 ```mysql
-CREATE TABLE IF NOT EXISTS payment(
-payment_id INT PRIMARY KEY AUTO_INCREMENT,
-payment_name VARCHAR(50));
+USE foodie_fi;
+SELECT customer_id, plan_id, plan_name, start_date, price,
+     COALESCE( LEAD(start_date, 1) OVER(PARTITION BY customer_id ORDER BY start_date, plan_id),"2020-12-31" )AS cutoff_date
+FROM subscriptions
+JOIN plans
+USING (plan_id)
+WHERE start_date BETWEEN "2020-01-01" AND "2020-12-31"
+ AND plan_name NOT IN("trial", "churn")
 ```
 
-And then, we need to insert the data inside the table. According to the first request, 
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/9de3d0d5-e177-4866-86a9-fa2fe719eec1)
+
+
+And then, according to the plan name, we all know the customers who stay in xx_monthly will make a payment monthly until the end of 2020. However, those who subscribe for pro_annual only pay once for the whole year. So, to track the payment, we need to create a recursive table for 2020_payment table.
+
+```mysql
+WITH RECURSIVE cte AS (
+ SELECT customer_id, plan_id, plan_name, start_date, price,
+  COALESCE( LEAD(start_date, 1) OVER(PARTITION BY customer_id ORDER BY start_date, plan_id),"2020-12-31" )AS cutoff_date
+FROM subscriptions
+JOIN plans
+USING (plan_id)
+WHERE start_date BETWEEN "2020-01-01" AND "2020-12-31"
+ AND plan_name NOT IN("trial", "churn")
+ UNION ALL
+ SELECT customer_id, plan_id, plan_name, 
+    DATE((start_date + INTERVAL 1 MONTH)) AS start_date, price, cutoff_date
+    FROM cte
+    WHERE cutoff_date > DATE((start_date + INTERVAL 1 MONTH))
+   AND plan_name <> "pro annual")
+SELECT * FROM cte
+ORDER BY customer_id, start_date;
+```
+
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/dfb531a9-9b99-4b47-9d42-c42459a9094c)
+
+
+However, this is not the end. In order to fulfill the last condition which is upgrades from basic to monthly or pro plans are reduced by the current paid amount in that month and start immediately
