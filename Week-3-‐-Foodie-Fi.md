@@ -263,3 +263,41 @@ ORDER BY customer_id, start_date;
 
 
 However, this is not the end. In order to fulfill the last condition which is upgrades from basic to monthly or pro plans are reduced by the current paid amount in that month and start immediately
+
+```mysql
+USE foodie_fi;
+CREATE TABLE payment_2020 AS
+WITH RECURSIVE cte AS (
+ SELECT customer_id, plan_id, plan_name, start_date, price,
+  COALESCE( LEAD(start_date, 1) OVER(PARTITION BY customer_id ORDER BY start_date, plan_id),"2020-12-31" )AS cutoff_date
+FROM subscriptions
+JOIN plans
+USING (plan_id)
+WHERE start_date BETWEEN "2020-01-01" AND "2020-12-31"
+ AND plan_name NOT IN("trial", "churn")
+ UNION ALL
+ SELECT customer_id, plan_id, plan_name, 
+    DATE((start_date + INTERVAL 1 MONTH)) AS start_date, price, cutoff_date
+    FROM cte
+    WHERE cutoff_date > DATE((start_date + INTERVAL 1 MONTH))
+   AND plan_name <> "pro annual"),
+cte1 AS (
+ SELECT *, 
+   LAG(plan_id, 1) OVER(PARTITION BY customer_id ORDER BY start_date) 
+    AS last_payment_plan,
+   LAG(price, 1) OVER(PARTITION BY customer_id ORDER BY start_date) 
+    AS last_amount_paid,
+   RANK() OVER(PARTITION BY customer_id ORDER BY start_date) AS payment_order
+ FROM cte
+ ORDER BY customer_id, start_date
+)
+SELECT customer_id, plan_id, plan_name, start_date AS payment_date, 
+ (CASE 
+   WHEN plan_id IN (2, 3) AND last_payment_plan = 1 
+    THEN price - last_amount_paid
+   ELSE price
+ END) AS price, payment_order
+FROM cte1;
+```
+In this session, I used the obvious part to show what I mean. So, for customer_id =16, he changed his plan from basic monthly to pro annually, which means the price paid for pro annually should be deducted from what he paid for the basic monthly.
+![image](https://github.com/ying2829/Weeek-3---Foodie-Fi/assets/162821565/f75eeb3f-186a-4524-af3a-9823ea472af1)
