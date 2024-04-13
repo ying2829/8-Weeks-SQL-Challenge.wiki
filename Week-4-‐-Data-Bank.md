@@ -56,4 +56,32 @@ FROM change_date
 
 5. What is the median, 80th and 95th percentile for this same reallocation days metric for each region?
 
+For the median:
 
+```Mysql
+WITH change_date AS (SELECT customer_id, node_id, start_date,end_date,region_name,
+LAG(start_date,1) OVER (PARTITION BY customer_id ORDER BY start_date,node_id) AS last_date
+FROM customer_nodes
+JOIN regions USING (region_id)),
+region_group AS (SELECT region_name, DATEDIFF(start_date,last_date) AS date_diff
+FROM change_date
+GROUP BY region_name,DATEDIFF(start_date,last_date)
+HAVING date_diff IS NOT NULL
+ORDER BY region_name,date_diff),
+rank_date AS (SELECT region_name, date_diff, ROW_NUMBER() OVER(PARTITION BY region_name ORDER BY date_diff) AS date_order, 
+COUNT(*) OVER( PARTITION BY region_name) AS cnt
+FROM region_group)
+SELECT region_name, date_diff
+FROM rank_date
+WHERE date_order IN ((cnt+1)/2, (cnt+2)/2, CEIL(0.8 * cnt), CEIL(0.95 * cnt))
+ORDER BY region_name
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/a7ab6de0-edd5-4247-9439-8f2c96bf1d19)
+
+### B. Customer Transactions
+
+1. What is the unique count and total amount for each transaction type?
+2. What is the average total historical deposit counts and amounts for all customers?
+3. For each month - how many Data Bank customers make more than 1 deposit and either 1 purchase or 1 withdrawal in a single month?
+4. What is the closing balance for each customer at the end of the month?
+5. What is the percentage of customers who increase their closing balance by more than 5%?
