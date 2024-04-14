@@ -81,7 +81,27 @@ ORDER BY region_name
 ### B. Customer Transactions
 
 1. What is the unique count and total amount for each transaction type?
+
+```Mysql
+SELECT txn_type,COUNT(txn_type) AS total_txn_type, SUM(txn_amount) AS total_amount
+FROM customer_transactions
+GROUP BY txn_type
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/504540b0-770c-439c-a87b-db0d675aa711)
+
 2. What is the average total historical deposit counts and amounts for all customers?
+
+```Mysql
+SELECT txn_type,
+COUNT(txn_type)/COUNT(DISTINCT(customer_id)) AS avg_txn_type, SUM(txn_amount)/ COUNT(DISTINCT(customer_id)) AS avg_amount
+FROM customer_transactions
+GROUP BY txn_type
+HAVING txn_type="deposit"
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/41729436-7c61-47de-bff5-ea16976d6f31)
+
 3. For each month - how many Data Bank customers make more than 1 deposit and either 1 purchase or 1 withdrawal in a single month?
+
+
 4. What is the closing balance for each customer at the end of the month?
 5. What is the percentage of customers who increase their closing balance by more than 5%?
