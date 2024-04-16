@@ -101,7 +101,24 @@ HAVING txn_type="deposit"
 ![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/41729436-7c61-47de-bff5-ea16976d6f31)
 
 3. For each month - how many Data Bank customers make more than 1 deposit and either 1 purchase or 1 withdrawal in a single month?
+ 
+In this part, first of all, we need to tidy up the data count of the deposit, withdrawal, and purchase made by each customer. And then, we can filter the condition in the question which is the deposit should be more than 1 and either 1 purchase or 1 withdrawal. In the end, count the distinct customer and group by each month. Please see below:
 
+```Mysql
+WITH cte AS (SELECT customer_i,MONTH(txn_date) AS month_id,MONTHNAME(txn_date) AS month_name,
+COUNT(CASE WHEN txn_type = 'deposit' THEN 1 END) AS deposit_count,
+COUNT(CASE WHEN txn_type = 'purchase' THEN 1 END) AS purchase_count,
+COUNT(CASE WHEN txn_type = 'withdrawal' THEN 1 END) AS withdrawal_count
+FROM customer_transactions
+GROUP BY customer_id, MONTH(txn_date), MONTHNAME(txn_date)
+HAVING deposit_count>1  AND (purchase_count > 0 OR withdrawal_count > 0)
+ORDER BY customer_id)
+SELECT month_id,month_name, COUNT(DISTINCT(customer_id)) AS total
+FROM cte
+GROUP BY month_id,month_name
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/96b2d15b-c942-4139-93fb-1bfea67aba02)
 
 4. What is the closing balance for each customer at the end of the month?
+
 5. What is the percentage of customers who increase their closing balance by more than 5%?
