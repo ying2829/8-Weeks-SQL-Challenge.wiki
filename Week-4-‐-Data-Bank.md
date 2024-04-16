@@ -121,4 +121,26 @@ GROUP BY month_id,month_name
 
 4. What is the closing balance for each customer at the end of the month?
 
+```Mysql
+WITH cte AS (SELECT customer_id,MONTH(txn_date) AS month_id,MONTHNAME(txn_date) AS month_name ,txn_type,
+CASE WHEN txn_type="purchase" THEN 0-txn_amount
+WHEN txn_type="withdrawal" THEN 0-txn_amount
+ELSE txn_amount
+END AS amount
+FROM customer_transactions
+ORDER BY customer_id,MONTH(txn_date)),
+cte1 AS (SELECT customer_id,month_id,month_name,
+SUM(CASE WHEN txn_type = 'deposit' THEN amount ELSE 0 END) AS deposit,
+SUM(CASE WHEN txn_type = 'purchase' THEN amount ELSE 0 END) AS purchase,
+SUM(CASE WHEN txn_type = 'withdrawal' THEN amount ELSE 0 END) AS withdrawal
+FROM cte
+GROUP BY customer_id,month_id,month_name
+ORDER BY customer_id,MONTH(txn_date))
+SELECT customer_id,month_id,month_name,deposit+purchase+withdrawal AS total
+FROM cte1
+GROUP BY customer_id,month_id,month_name
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/e6821b87-a69a-4f01-9cae-d4f188b68f5d)
+
+
 5. What is the percentage of customers who increase their closing balance by more than 5%?
