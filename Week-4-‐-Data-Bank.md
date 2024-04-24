@@ -144,3 +144,52 @@ GROUP BY customer_id,month_id,month_name
 
 
 5. What is the percentage of customers who increase their closing balance by more than 5%?
+This case is an extension of question 4. So, from the last question, we have a table about the end balance of each month for each customer. Therefore, we only need to use the LEAD function to fetch the amount of the following balance. Then, for the question which is to find the percentage of the customer who increases their closing balance by 5%, you will know from the table there something we need to be very careful which is the positive and negative values. So, we need to use absolute value to calculate and filter the value is lower than ±5%. In the end, we can calculate the percentage of the customer who fit to the condition.
+```Mysql
+USE data_bank;
+WITH cte AS (SELECT customer_id,MONTH(txn_date) AS month_id,MONTHNAME(txn_date) AS month_name ,txn_type,
+CASE WHEN txn_type="purchase" THEN 0-txn_amount
+WHEN txn_type="withdrawal" THEN 0-txn_amount
+ELSE txn_amount
+END AS amount
+FROM customer_transactions
+ORDER BY customer_id,MONTH(txn_date)),
+cte1 AS (SELECT customer_id,month_id,month_name,
+SUM(CASE WHEN txn_type = 'deposit' THEN amount ELSE 0 END) AS deposit,
+SUM(CASE WHEN txn_type = 'purchase' THEN amount ELSE 0 END) AS purchase,
+SUM(CASE WHEN txn_type = 'withdrawal' THEN amount ELSE 0 END) AS withdrawal
+FROM cte
+GROUP BY customer_id,month_id,month_name
+ORDER BY customer_id,MONTH(txn_date)),
+cte2 AS (SELECT customer_id,month_id,month_name,deposit+purchase+withdrawal AS total
+FROM cte1
+GROUP BY customer_id,month_id,month_name),
+cte3 AS (SELECT customer_id,month_id,month_name,total,
+LEAD(total) OVER( PARTITION BY customer_id ORDER BY month_id) AS following_balance
+FROM cte2),
+cte4 AS (SELECT customer_id,month_id,month_name,
+ROUND( (ABS(total)-ABS(following_balance))/ABS(total)) AS increase_percentage
+FROM cte3),
+cte5 AS (SELECT customer_id,increase_percentage
+FROM cte4
+WHERE increase_percentage IS NOT NULL AND (increase_percentage >= 5 OR increase_percentage <= -5))
+SELECT CONCAT(COUNT(DISTINCT(customer_id))/500*100,"%") AS percentage
+FROM cte5
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/3fb8dba4-f6c9-4e64-a3df-ddf178fff269)
+
+
+### C. Data Allocation Challenge
+
+To test out a few different hypotheses - the Data Bank team wants to run an experiment where different groups of customers would be allocated data using 3 different options:
+
+Option 1: data is allocated based off the amount of money at the end of the previous month
+Option 2: data is allocated on the average amount of money kept in the account in the previous 30 days
+Option 3: data is updated real-time
+For this multi-part challenge question - you have been requested to generate the following data elements to help the Data Bank team estimate how much data will need to be provisioned for each option:
+
+running customer balance column that includes the impact each transaction
+customer balance at the end of each month
+minimum, average and maximum values of the running balance for each customer
+Using all of the data available - how much data would have been required for each option on a monthly basis?
+
