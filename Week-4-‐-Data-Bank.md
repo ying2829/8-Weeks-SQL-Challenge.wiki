@@ -183,15 +183,80 @@ FROM cte5
 
 To test out a few different hypotheses - the Data Bank team wants to run an experiment where different groups of customers would be allocated data using 3 different options:
 
-* Option 1: data is allocated based off the amount of money at the end of the previous month
 * Option 2: data is allocated on the average amount of money kept in the account in the previous 30 days
 * Option 3: data is updated real-time
 For this multi-part challenge question - you have been requested to generate the following data elements to help the Data Bank team estimate how much data will need to be provisioned for each option:
 
 * running customer balance column that includes the impact each transaction
-
+```Mysql
+WITH cte AS (SELECT customer_id,txn_date,txn_type,
+CASE WHEN txn_type="deposit" THEN txn_amount
+ELSE -txn_amount
+END AS balance
+FROM customer_transactions
+ORDER BY customer_id)
+SELECT customer_id,txn_date,txn_type, balance,
+SUM(balance) OVER (PARTITION BY customer_id ORDER BY customer_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rest_balance
+FROM cte
+GROUP BY customer_id, txn_date,txn_type, balance
+ORDER BY customer_id;
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/da5f3e4d-d7fb-4313-943e-afc4e3d49e43)
 
 * customer balance at the end of each month
+
+This is identical to question 4 in part B.
 * minimum, average and maximum values of the running balance for each customer
+```Mysql
+WITH cte AS (SELECT customer_id,txn_date,txn_type,
+CASE WHEN txn_type="deposit" THEN txn_amount
+ELSE -txn_amount
+END AS balance
+FROM customer_transactions
+ORDER BY customer_id),
+cte1 AS (SELECT customer_id,txn_date,txn_type, balance,
+SUM(balance) OVER (PARTITION BY customer_id ORDER BY customer_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rest_balance
+FROM cte
+GROUP BY customer_id, txn_date,txn_type, balance
+ORDER BY customer_id)
+SELECT customer_id, 
+MIN(rest_balance)  AS minimum_balance,
+MAX(rest_balance)  AS max_balance,
+AVG(rest_balance) AS avg_balance
+FROM cte1
+GROUP BY customer_id
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/1686928c-c1be-42c2-ad6d-bc072bdfec07)
+
+After generating the data elements, now we can have a look at each option:
+
+* **Option 1: data is allocated based off the amount of money at the end of the previous month**
+```Mysql
+WITH cte AS (SELECT customer_id,MONTH(txn_date) AS month_id,MONTHNAME(txn_date) AS month_name ,txn_type,
+CASE WHEN txn_type="purchase" THEN 0-txn_amount
+WHEN txn_type="withdrawal" THEN 0-txn_amount
+ELSE txn_amount
+END AS amount
+FROM customer_transactions
+ORDER BY customer_id,MONTH(txn_date)),
+cte1 AS (SELECT customer_id,month_id,month_name,
+SUM(CASE WHEN txn_type = 'deposit' THEN amount ELSE 0 END) AS deposit,
+SUM(CASE WHEN txn_type = 'purchase' THEN amount ELSE 0 END) AS purchase,
+SUM(CASE WHEN txn_type = 'withdrawal' THEN amount ELSE 0 END) AS withdrawal
+FROM cte
+GROUP BY customer_id,month_id,month_name
+ORDER BY customer_id,MONTH(txn_date)),
+cte2 AS (SELECT customer_id,month_id,month_name,deposit+purchase+withdrawal AS total
+FROM cte1
+GROUP BY customer_id,month_id,month_name),
+cte3 AS (SELECT customer_id,month_id,month_name,total, LAG(total) OVER(PARTITION BY customer_id ORDER BY customer_id) AS last_month_balance
+FROM cte2)
+SELECT month_id,month_name,SUM(last_month_balance) AS total_allocation
+FROM cte3
+GROUP BY month_id,month_name
+ORDER BY month_id
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/0cfa88f6-cd22-4b19-9334-8799a60619b7)
+From the table, we can see that all the allocation is based on the previous month, so there is no data in Jan. Also, the reason for the negative value is that some accounts of the customers hold a negative balance. Therefore, we should set up if the previous month's balance is negative, then the balance will start from 0.
 Using all of the data available - how much data would have been required for each option on a monthly basis?
 
