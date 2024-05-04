@@ -257,6 +257,41 @@ GROUP BY month_id,month_name
 ORDER BY month_id
 ```
 ![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/0cfa88f6-cd22-4b19-9334-8799a60619b7)
-From the table, we can see that all the allocation is based on the previous month, so there is no data in Jan. Also, the reason for the negative value is that some accounts of the customers hold a negative balance. Therefore, we should set up if the previous month's balance is negative, then the balance will start from 0.
-Using all of the data available - how much data would have been required for each option on a monthly basis?
+
+From the table, we can see that all the allocation is based on the previous month, so there is no data in Jan. Also, the reason for the negative value is that some accounts of the customers hold a negative balance. However,it is not appropriate for customers to receive negative storage. Therefore, I made an assumption that the negative balance was a debit, I converted it into positive, and then I could have full page of the accurate total allocation storage.
+
+```MySQL
+WITH cte AS (SELECT customer_id,MONTH(txn_date) AS month_id,MONTHNAME(txn_date) AS month_name ,txn_type,
+CASE WHEN txn_type="purchase" THEN 0-txn_amount
+WHEN txn_type="withdrawal" THEN 0-txn_amount
+ELSE txn_amount
+END AS amount
+FROM customer_transactions
+ORDER BY customer_id,MONTH(txn_date)),
+cte1 AS (SELECT customer_id,month_id,month_name,
+SUM(CASE WHEN txn_type = 'deposit' THEN amount ELSE 0 END) AS deposit,
+SUM(CASE WHEN txn_type = 'purchase' THEN amount ELSE 0 END) AS purchase,
+SUM(CASE WHEN txn_type = 'withdrawal' THEN amount ELSE 0 END) AS withdrawal
+FROM cte
+GROUP BY customer_id,month_id,month_name
+ORDER BY customer_id,MONTH(txn_date)),
+cte2 AS (SELECT customer_id,month_id,month_name,deposit+purchase+withdrawal AS total
+FROM cte1
+GROUP BY customer_id,month_id,month_name),
+cte3 AS (SELECT customer_id,month_id,month_name,total, LAG(total) OVER(PARTITION BY customer_id ORDER BY customer_id) AS last_month_balance
+FROM cte2)
+SELECT month_id,month_name, 
+SUM(ABS(last_month_balance)) AS last_month_balance
+FROM cte3
+GROUP BY month_id,month_name
+HAVING last_month_balance IS NOT NULL
+ORDER BY month_id
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/61e885b2-f770-4552-b2b9-944b1ecc8340)
+
+In this case, I put the absolute value to make sure all of them are positive. 
+
+* **Insight**
+1. From the observation period, it indicated that the allocation data is flexible which means that Data usage or requirements may fluctuate at different times.
+2. 
 
