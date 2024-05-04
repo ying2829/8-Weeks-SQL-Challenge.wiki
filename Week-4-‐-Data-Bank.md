@@ -295,35 +295,3 @@ _Insight_
 1. From the observation period, it indicated that the allocation data is flexible which means that Data usage or requirements may fluctuate at different times.
 2. The amount in March is a peak compared to the rest months. And, compared to February, it shows a 120% increase in data storage needs or a higher demand for data resources.
 3. In April, it indicated that there was a nearly 71% drop compared to last month.
-
-* Option 2: data is allocated on the average amount of money kept in the account in the previous 30 days
-
-```MySQL
-WITH cte AS (SELECT customer_id,MONTH(txn_date) AS month_id,MONTHNAME(txn_date) AS month_name ,txn_type,
-CASE WHEN txn_type="purchase" THEN 0-txn_amount
-WHEN txn_type="withdrawal" THEN 0-txn_amount
-ELSE txn_amount
-END AS amount
-FROM customer_transactions
-ORDER BY customer_id,MONTH(txn_date)),
-cte1 AS (SELECT customer_id,month_id,month_name,
-SUM(CASE WHEN txn_type = 'deposit' THEN amount ELSE 0 END) AS deposit,
-SUM(CASE WHEN txn_type = 'purchase' THEN amount ELSE 0 END) AS purchase,
-SUM(CASE WHEN txn_type = 'withdrawal' THEN amount ELSE 0 END) AS withdrawal
-FROM cte
-GROUP BY customer_id,month_id,month_name
-ORDER BY customer_id,MONTH(txn_date)),
-cte2 AS (SELECT customer_id, month_id, month_name, (deposit+purchase+withdrawal) AS total
-FROM cte1
-GROUP BY customer_id, month_id, month_name),
-cte3 AS (SELECT customer_id, month_id, month_name, SUM(total) OVER (PARTITION BY customer_id ORDER BY month_id
-   		   ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_balance
-FROM cte2
-GROUP BY customer_id, month_id, month_name)
-SELECT month_id, month_name,AVG(ABS(running_balance)) AS avg_running
-FROM cte3
-GROUP BY month_id,month_name
-ORDER BY month_id
-```
-![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/c58cbda3-9229-4b31-9f39-fa68c3f7a81e)
-
