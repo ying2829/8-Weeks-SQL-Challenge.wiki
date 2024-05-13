@@ -13,3 +13,45 @@ In a single query, perform the following operations and generate a new table in 
 * Add a calendar_year column as the 4th column containing either 2018, 2019 or 2020 values
 
 * Add a new column called age_band after the original segment column using the following mapping on the number inside the segment value
+
+* Add a new demographic column using the following mapping for the first letter in the segment values:
+
+* Ensure all null string values with an "unknown" string value in the original segment column as well as the new age_band and demographic columns
+
+* Generate a new avg_transaction column as the sales value divided by transactions rounded to 2 decimal places for each record
+
+```Mysql
+WITH cte AS (SELECT STR_TO_DATE(week_date,'%d/%m/%y') AS week_date,region,platform,segment,customer_type,transactions,sales
+FROM weekly_sales)
+SELECT week_date,WEEK(week_date) AS week_number, MONTH(week_date) AS month_number, YEAR(week_date) AS calender_year,
+region,platform,segment,
+CASE WHEN segment REGEXP 1 THEN 'Young Adults'
+WHEN segment REGEXP 2 THEN 'Middle Aged'
+WHEN segment REGEXP '3|4' THEN 'Retirees'
+ELSE 'unknown'
+END AS age_band,
+CASE WHEN segment REGEXP 'C' THEN 'Couples'
+WHEN segment REGEXP 'F' THEN 'Families'
+ELSE 'unknown'
+END AS 'demographic',
+customer_type,transactions,sales,
+ROUND(sales/transactions,2) AS avg_transaction 
+FROM cte
+```
+
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/3ef1f26c-3831-4660-8ca3-c2c669f40f30)
+
+
+### B. Data Exploration
+
+1. What day of the week is used for each week_date value?
+
+
+2. What range of week numbers are missing from the dataset?
+3. How many total transactions were there for each year in the dataset?
+4. What is the total sales for each region for each month?
+5. What is the total count of transactions for each platform
+6. What is the percentage of sales for Retail vs Shopify for each month?
+7. What is the percentage of sales by demographic for each year in the dataset?
+8. Which age_band and demographic values contribute the most to Retail sales?
+9. Can we use the avg_transaction column to find the average transaction size for each year for Retail vs Shopify? If not - how would you calculate it instead?
