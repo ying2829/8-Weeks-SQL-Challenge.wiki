@@ -46,8 +46,21 @@ FROM cte
 
 1. What day of the week is used for each week_date value?
 
+```Mysql
+USE data_mart;
+WITH cte AS (SELECT week_number,DAYNAME(week_date) AS weekday
+FROM clean_date
+ORDER BY week_number)
+SELECT weekday,COUNT(DISTINCT(week_number))
+FROM cte
+GROUP BY weekday
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/8a836eab-de99-4b6c-ba3d-ab725c274fc0)
+
 
 2. What range of week numbers are missing from the dataset?
+
+
 3. How many total transactions were there for each year in the dataset?
 4. What is the total sales for each region for each month?
 5. What is the total count of transactions for each platform
