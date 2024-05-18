@@ -60,6 +60,16 @@ GROUP BY weekday
 
 2. What range of week numbers are missing from the dataset?
 
+First of all, I want to know how many years the data contain, so I calculate it like below:
+```Mysql
+SELECT calender_year, COUNT(DISTINCT(calender_year))
+FROM clean_date
+GROUP BY calender_year
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/07bf1f24-1c02-482d-ac5d-658de9533d26)
+
+Then I will create a temporary table as a filter that can help me understand the missing data.
+
 
 3. How many total transactions were there for each year in the dataset?
 4. What is the total sales for each region for each month?
