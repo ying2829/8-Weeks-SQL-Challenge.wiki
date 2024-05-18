@@ -70,6 +70,26 @@ GROUP BY calender_year
 
 Then I will create a temporary table as a filter that can help me understand the missing data.
 
+```Mysql
+CREATE TEMPORARY TABLE IF NOT EXISTS filter_weeknum
+(calender_year INT NOT NULL, week_number INT);
+WITH RECURSIVE cte AS (
+    SELECT 2018 AS calendar_year, 1 AS week_number
+    UNION ALL
+    SELECT 
+        CASE WHEN week_number < 52 THEN calendar_year ELSE calendar_year + 1 END,
+        CASE WHEN week_number < 52 THEN week_number + 1 ELSE 1 END
+    FROM cte
+    WHERE week_number < 52 OR (week_number = 52 AND calendar_year < 2018 + 1) OR (week_number = 52 AND calendar_year < 2018 + 2)
+)
+SELECT *
+FROM cte
+LIMIT 156
+```
+![image](https://github.com/ying2829/8-Weeks-SQL-Challenge/assets/162821565/9ff0318f-5f84-4158-8a1f-762d3fcba004)
+
+Then, I used JOIN to filter the current data and fetch the data range it missed.
+
 
 3. How many total transactions were there for each year in the dataset?
 4. What is the total sales for each region for each month?
