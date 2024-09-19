@@ -175,3 +175,8 @@ LIMIT 1
 Unfortunately, the answer is no. However, it is really simple to think about that in a mathematical way. Because the value of the avg_transaction is from sales value divided by transactions for each transaction. However, if we need the result for each year, we need to do it as following code:
 
 ```MySQL
+SELECT platform,calender_year,ROUND(AVG(transactions),2) AS transaction_size
+FROM clean_date
+GROUP BY platform,calender_year
+```
+![image](https://github.com/user-attachments/assets/e4fd64de-d4e2-44e8-8f71-e86d1a5ddb7a)
