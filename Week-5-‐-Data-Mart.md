@@ -128,6 +128,50 @@ GROUP BY platform
 ![image](https://github.com/user-attachments/assets/03849090-9a08-48bd-993c-1adb54c191ea)
 
 6. What is the percentage of sales for Retail vs Shopify for each month?
+
+```MySQL
+WITH cte AS (
+SELECT  platform, month_number,SUM(sales) AS total_sales, (SELECT SUM(sales)
+FROM clean_date) AS total_sales_overall
+FROM clean_date 
+GROUP BY platform,month_number)
+SELECT platform, month_number,CONCAT(total_sales/total_sales_overall*100,"%") AS percentage_of_sales
+FROM cte
+GROUP BY platform,month_number
+ORDER BY platform,month_number
+```
+![image](https://github.com/user-attachments/assets/cd0018a8-dd1d-4618-bba8-39017fb43e8f)
+
 7. What is the percentage of sales by demographic for each year in the dataset?
+
+```MySQL
+WITH cte AS (
+SELECT  demographic, calender_year,SUM(sales) AS total_sales, (SELECT SUM(sales)
+FROM clean_date) AS total_sales_overall
+FROM clean_date 
+GROUP BY demographic,calender_year)
+SELECT demographic,calender_year,CONCAT(total_sales/total_sales_overall*100,"%") AS percentage_of_sales
+FROM cte
+GROUP BY demographic,calender_year
+ORDER BY demographic,calender_year
+```
+![image](https://github.com/user-attachments/assets/066359b2-4576-4818-b4bb-40300cabcaa6)
+
 8. Which age_band and demographic values contribute the most to Retail sales?
+
+To answer this question, there is one thing worth mentioning. If we used the regular calculation method, the result should be unknown. But, I excluded this result because I don't think this can help the business. However, I will still provide this additional information when I presented the result.
+```MySQL
+SELECT platform,age_band,demographic, SUM(sales) AS total_sales
+FROM clean_date
+GROUP BY platform,age_band,demographic
+HAVING platform="Retail" AND age_band != "unknown"
+ORDER BY SUM(sales) DESC
+LIMIT 1
+```
+![image](https://github.com/user-attachments/assets/265dde43-981b-49f9-b7b0-110cf8e684a5)
+
 9. Can we use the avg_transaction column to find the average transaction size for each year for Retail vs Shopify? If not - how would you calculate it instead?
+
+Unfortunately, the answer is no. However, it is really simple to think about that in a mathematical way. Because the value of the avg_transaction is from sales value divided by transactions for each transaction. However, if we need the result for each year, we need to do it as following code:
+
+```MySQL
