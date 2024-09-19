@@ -92,8 +92,41 @@ Then, I used JOIN to filter the current data and fetch the data range it missed.
 
 
 3. How many total transactions were there for each year in the dataset?
+
+```MySQL
+USE data_mart;
+SELECT calender_year, COUNT(transactions) AS total_transactions
+FROM clean_date
+GROUP BY calender_year
+ORDER BY calender_year
+```
+
+![image](https://github.com/user-attachments/assets/31beeb46-713d-4cab-b4f2-672165982eb0)
+
 4. What is the total sales for each region for each month?
-5. What is the total count of transactions for each platform
+
+For this question, I just realized that I accidentally set the sales into the Integer, so I need to change it to the decimal.Then, it would be really easy to calculate.
+
+```MySQL
+USE data_mart;
+SELECT  region, month_number,SUM(sales) AS total_sales
+FROM clean_date
+GROUP BY region, month_number
+ORDER BY region, month_number
+```
+![image](https://github.com/user-attachments/assets/8618392b-2ccf-40f2-b191-174fbcce0f5c)
+
+
+5. What is the total count of transactions for each platform?
+
+```MySQL
+USE data_mart;
+SELECT  platform, COUNT(transactions)AS total_transactions
+FROM clean_date
+GROUP BY platform
+```
+![image](https://github.com/user-attachments/assets/03849090-9a08-48bd-993c-1adb54c191ea)
+
 6. What is the percentage of sales for Retail vs Shopify for each month?
 7. What is the percentage of sales by demographic for each year in the dataset?
 8. Which age_band and demographic values contribute the most to Retail sales?
