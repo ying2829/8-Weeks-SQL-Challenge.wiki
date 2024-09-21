@@ -172,11 +172,16 @@ LIMIT 1
 
 9. Can we use the avg_transaction column to find the average transaction size for each year for Retail vs Shopify? If not - how would you calculate it instead?
 
-Unfortunately, the answer is no. However, it is really simple to think about that in a mathematical way. Because the value of the avg_transaction is from sales value divided by transactions for each transaction. However, if we need the result for each year, we need to do it as following code:
+Fortunately, we can. But we need to distinguish it in two different ways:
+
+So, as you can see, I named the two different calculations differently. For the avg_transaction_row, which is also to answer the question. If we used the result of the row, it means that we calculate the result based on each row. However, from my understanding of the question, I think 
 
 ```MySQL
-SELECT platform,calender_year,ROUND(AVG(transactions),2) AS transaction_size
+USE data_mart;
+SELECT platform,calender_year,ROUND(AVG(avg_transaction),0) AS avg_transaction_row,
+ROUND(SUM(sales)/SUM(transactions),0) AS avg_transaction_row
 FROM clean_date
 GROUP BY platform,calender_year
 ```
-![image](https://github.com/user-attachments/assets/e4fd64de-d4e2-44e8-8f71-e86d1a5ddb7a)
+![image](https://github.com/user-attachments/assets/519e969b-dd16-46a1-8866-f9fc4452cc8d)
+
