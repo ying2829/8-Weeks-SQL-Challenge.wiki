@@ -172,16 +172,52 @@ LIMIT 1
 
 9. Can we use the avg_transaction column to find the average transaction size for each year for Retail vs Shopify? If not - how would you calculate it instead?
 
-Fortunately, we can. But we need to distinguish it in two different ways:
-
-So, as you can see, I named the two different calculations differently. For the avg_transaction_row, which is also to answer the question. If we used the result of the row, it means that we calculate the result based on each row. However, from my understanding of the question, I think 
+Unfortunately, we can't. It is simply to think mathematically. If we want to know the transaction size by platform and year, we should sum up the transaction and sales, and then use total sales divided by the total transaction. The result of avg_transaction is from each sale in each row divided by each transaction in each row. Therefore, if we use the average function for the avg_transaction, the numerator and denominator will be different. So, I suggested calculating the following:
 
 ```MySQL
-USE data_mart;
-SELECT platform,calender_year,ROUND(AVG(avg_transaction),0) AS avg_transaction_row,
-ROUND(SUM(sales)/SUM(transactions),0) AS avg_transaction_row
+WITH cte AS (SELECT calender_year,platform,
+SUM(transactions) AS total_transaction,SUM(sales) AS total_sales
 FROM clean_date
-GROUP BY platform,calender_year
+GROUP BY calender_year,platform)
+SELECT calender_year,platform,total_sales/total_transaction AS transaction_size
+FROM cte
+GROUP BY calender_year,platform
+ORDER BY calender_year ASC
 ```
-![image](https://github.com/user-attachments/assets/519e969b-dd16-46a1-8866-f9fc4452cc8d)
+![image](https://github.com/user-attachments/assets/c17ac59c-8777-4af0-afde-b4491955456c)
 
+### C. Before & After Analysis
+
+This technique is usually used when we inspect an important event and want to inspect the impact before and after a certain point in time.
+
+Taking the week_date value of 2020-06-15 as the baseline week where the Data Mart sustainable packaging changes came into effect.
+
+We would include all week_date values for 2020-06-15 as the start of the period after the change and the previous week_date values would be before
+
+Using this analysis approach - answer the following questions:
+
+* What is the total sales for the 4 weeks before and after 2020-06-15? What is the growth or reduction rate in actual values and percentage of sales?
+
+First of all, we should know which week is 2020-06-15, and then we can categorize the data into before and after by the definition. Once this is done, we can use the sum function to calculate.
+```MySQL
+WITH cte AS (SELECT week_date,CASE WHEN week_date<"2020-06-15" THEN "before"
+WHEN week_date="2020-06-15" THEN "baseline"
+ELSE "after" 
+END AS category,
+week_number,sales
+FROM clean_date
+ORDER BY week_date),
+cte1 AS( SELECT category, week_number,SUM(sales) AS total_sale
+FROM cte
+GROUP BY category, week_number
+HAVING week_number IN (20,21,22,23,25,26,27,28)
+ORDER BY  week_number )
+SELECT category,SUM(total_sale) AS total_sale
+FROM cte1
+GROUP BY category
+ORDER BY category DESC
+```
+![image](https://github.com/user-attachments/assets/37d60d7a-4d5d-4380-b9e8-1bb29c4b9926)
+
+What about the entire 12 weeks before and after?
+How do the sale metrics for these 2 periods before and after compare with the previous years in 2018 and 2019?
