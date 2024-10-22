@@ -199,41 +199,42 @@ Using this analysis approach - answer the following questions:
 * What is the total sales for the 4 weeks before and after 2020-06-15? What is the growth or reduction rate in actual values and percentage of sales?
 
 First, we should know which week is 2020-06-15, and then we can categorize the data into before and after by definition. Once this is done, we can use the sum function to calculate. We can also use the result of the calculation to calculate the growth.
-```MySQL
-WITH cte AS (SELECT week_date,CASE WHEN week_date<"2020-06-15" THEN "before"
-WHEN week_date="2020-06-15" THEN "baseline"
-ELSE "after" 
-END AS category,
-week_number,sales
-FROM clean_date
-ORDER BY week_date),
-cte1 AS( SELECT category, week_number,SUM(sales) AS total_sale
-FROM cte
-GROUP BY category, week_number
-HAVING week_number IN (20,21,22,23,25,26,27,28)
-ORDER BY  week_number )
-SELECT category,SUM(total_sale) AS total_sale
-FROM cte1
-GROUP BY category
-ORDER BY category DESCWITH cte AS (SELECT week_date,CASE WHEN week_date<"2020-06-15" THEN "before"
-WHEN week_date="2020-06-15" THEN "baseline"
-ELSE "after" 
-END AS category,
-week_number,SUM(sales) AS total_sale
-FROM clean_date
-GROUP BY week_date,category, week_number
-HAVING week_number IN (20,21,22,23,24,25,26,27,28)
-ORDER BY  week_number),
-cte1 AS (SELECT category,SUM(total_sale) AS total_sale,
-LEAD(SUM(total_sale)) OVER (ORDER BY category DESC) AS current
-FROM cte
-GROUP BY category
-ORDER BY category DESC)
-SELECT category, total_sale,CONCAT(ROUND((current-total_sale)/total_sale*100,0),"%") AS "growth/reduction"
-FROM cte1
-```
-![image](https://github.com/user-attachments/assets/4475fc2b-9282-4bd7-a93c-250e134a9e3c)
+
+
 
 
 What about the entire 12 weeks before and after?
+
+```MySQL
+WITH cte AS (SELECT 
+CASE WHEN week_date<"2020-06-15" THEN "before"
+WHEN week_date="2020-06-15" THEN "baseline"
+ELSE "after" 
+END AS category,SUM(sales) AS total_sale
+FROM clean_date
+GROUP BY CASE WHEN week_date<"2020-06-15" THEN "before"
+WHEN week_date="2020-06-15" THEN "baseline"
+ELSE "after" 
+END
+HAVING category != "baseline"),
+cte1 AS (SELECT category, total_sale,LEAD(total_sale) OVER ( ORDER BY category DESC) AS current
+FROM cte)```MySQL
+WITH cte AS (SELECT 
+CASE WHEN week_date<"2020-06-15" THEN "before"
+WHEN week_date="2020-06-15" THEN "baseline"
+ELSE "after" 
+END AS category,SUM(sales) AS total_sale
+FROM clean_date
+GROUP BY CASE WHEN week_date<"2020-06-15" THEN "before"
+WHEN week_date="2020-06-15" THEN "baseline"
+ELSE "after" 
+END
+HAVING category != "baseline"),
+cte1 AS (SELECT category, total_sale,LEAD(total_sale) OVER ( ORDER BY category DESC) AS current
+FROM cte)
+SELECT current -total_sale AS sales_variance,CONCAT(ROUND((current- total_sale)/total_sale,0),"%") AS variance_percentage
+FROM cte1
+```
+![image](https://github.com/user-attachments/assets/b452326b-663f-4ad1-a04a-3d95047e7632)
+
 How do the sale metrics for these 2 periods before and after compare with the previous years in 2018 and 2019?
