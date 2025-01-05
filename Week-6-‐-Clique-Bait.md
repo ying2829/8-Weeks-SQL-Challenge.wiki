@@ -22,8 +22,21 @@ FROM page_hierarchy
 ### B. Digital Analysis
 
 1. How many users are there?
+```Mysql
+SELECT COUNT(DISTINCT(user_id)) AS total_users
+FROM users
+```
+![image](https://github.com/user-attachments/assets/85e98463-a33d-47f2-b863-4d5fa0ac486b)
+
 2. How many cookies does each user have on average?
+```Mysql
+SELECT ROUND(COUNT(cookie_id)/COUNT(DISTINCT(user_id)),2) AS avg_cookie
+FROM users
+```
+![image](https://github.com/user-attachments/assets/03382265-ad87-4e0c-8dc0-026402a844a4)
+
 3. What is the unique number of visits by all users per month?
+
 4. What is the number of events for each event type?
 5. What is the percentage of visits which have a purchase event?
 6. What is the percentage of visits which view the checkout page but do not have a purchase event?
