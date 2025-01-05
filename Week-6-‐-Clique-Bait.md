@@ -1,6 +1,6 @@
 Welcome to Week-6---Clique Bait
 
-## A. Enterprise Relationship Diagram
+### A. Enterprise Relationship Diagram
 
 First of all, you will notice that all the tables can be related to each other directly except the **campaign_identifier**. So, we need to work specifically to observe and create the relationship. 
 
@@ -19,7 +19,7 @@ FROM page_hierarchy
 ![image](https://github.com/user-attachments/assets/2817a624-0c63-4d85-a09b-afc64fa0cf38)
 
 
-## B. Digital Analysis
+### B. Digital Analysis
 
 1. How many users are there?
 2. How many cookies does each user have on average?
