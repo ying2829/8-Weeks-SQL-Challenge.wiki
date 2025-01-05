@@ -1,6 +1,23 @@
-Welcome to the Week-6---Clique Bait
+Welcome to Week-6---Clique Bait
 
-A. Digital Analysis
+A. Enterprise Relationship Diagram
+
+First of all, you will notice that all the tables can be related to each other directly except the **campaign_identifier**. So, we need to work specifically to observe and create the relationship. 
+
+And then, I found the number in `products` column of **campaign_identifier** is according to the `product_id` in **page_heriarchy**. Instead of splitting the column in **campaign_identifier**, creating a the campaign_id for a new table based on the **page_heriarchy**would be easier, and this is the query:
+
+```Mysql
+CREATE TABLE page_hierarchy_campaign 
+SELECT page_id,page_name,product_category,product_id,
+CASE WHEN product_id IN (1,2,3) THEN 1
+WHEN product_id IN (4,5) THEN 2
+WHEN product_id IN(6,7,8) THEN 3
+END AS campaign_id
+FROM page_hierarchy
+```
+
+
+Digital Analysis
 Using the available datasets - answer the following questions using a single query for each one:
 
 1. How many users are there?
