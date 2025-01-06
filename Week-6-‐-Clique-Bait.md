@@ -45,9 +45,24 @@ FROM users
 ![image](https://github.com/user-attachments/assets/03382265-ad87-4e0c-8dc0-026402a844a4)
 
 3. What is the unique number of visits by all users per month?
+```Mysql
+SELECT MONTH(event_time) AS event_month, COUNT(DISTINCT(visit_id)) AS total_visitors
+FROM events
+GROUP BY MONTH(event_time)
+```
+![image](https://github.com/user-attachments/assets/2dde898d-7782-43d3-8c2a-5299c296fbb6)
 
 4. What is the number of events for each event type?
+```Mysql
+SELECT event_type,event_name,COUNT(event_type) AS total_event_type
+FROM events
+JOIN event_identifier USING (event_type)
+GROUP BY event_type,event_name
+```
+![image](https://github.com/user-attachments/assets/40636d45-778c-43cf-a6ea-d534c898b6fb)
+
 5. What is the percentage of visits which have a purchase event?
+
 6. What is the percentage of visits which view the checkout page but do not have a purchase event?
 7. What are the top 3 pages by number of views?
 8. What is the number of views and cart adds for each product category?
