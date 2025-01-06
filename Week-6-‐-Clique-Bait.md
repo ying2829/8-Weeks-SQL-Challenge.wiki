@@ -62,6 +62,15 @@ GROUP BY event_type,event_name
 ![image](https://github.com/user-attachments/assets/40636d45-778c-43cf-a6ea-d534c898b6fb)
 
 5. What is the percentage of visits which have a purchase event?
+```Mysql
+SELECT e.event_type, ei.event_name, COUNT(e.event_type) AS total_event_type, CONCAT(ROUND(COUNT(e.event_type) / total.total_count * 100, 2), "%") AS percentage_event_type
+FROM events e
+JOIN event_identifier ei USING (event_type)
+JOIN (SELECT COUNT(event_type) AS total_count FROM events) total ON 1=1
+WHERE ei.event_name = "Purchase"
+GROUP BY e.event_type, ei.event_name, total.total_count;
+```
+![image](https://github.com/user-attachments/assets/d64d408f-c6b0-4be4-b9d6-956d8e45f9d9)
 
 6. What is the percentage of visits which view the checkout page but do not have a purchase event?
 7. What are the top 3 pages by number of views?
