@@ -16,7 +16,16 @@ END AS campaign_id
 FROM page_hierarchy
 ```
 
-![image](https://github.com/user-attachments/assets/2817a624-0c63-4d85-a09b-afc64fa0cf38)
+Also, for the **events** table, there is no unique figure to create the primary key. So, I create the `event_id` in order to generate the primary key.
+```Mysql
+ALTER TABLE events
+ADD column event_id INT;
+SET @order=0;
+UPDATE events SET event_id=(@order:=@order+1) 
+```
+
+![image](https://github.com/user-attachments/assets/08b1cab4-87ea-4a32-9ac8-405b4f100def)
+
 
 
 ### B. Digital Analysis
