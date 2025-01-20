@@ -73,6 +73,35 @@ GROUP BY e.event_type, ei.event_name, total.total_count;
 ![image](https://github.com/user-attachments/assets/d64d408f-c6b0-4be4-b9d6-956d8e45f9d9)
 
 6. What is the percentage of visits which view the checkout page but do not have a purchase event?
+```Mysql
+SELECT e.event_type, ei.event_name, COUNT(e.event_type) AS total_event_type, CONCAT(ROUND(COUNT(e.event_type) / total.total_count * 100, 2), "%") AS percentage_event_type
+FROM events e
+JOIN event_identifier ei USING (event_type)
+JOIN (SELECT COUNT(event_type) AS total_count FROM events) total ON 1=1
+WHERE e.event_type=1 AND e.event_type!=3
+GROUP BY e.event_type, ei.event_name, total.total_count;
+```
+![image](https://github.com/user-attachments/assets/b3c576c7-903c-43f2-ba56-fa773b9c37a0)
+
 7. What are the top 3 pages by number of views?
+```Mysql
+SELECT ph.page_name, COUNT(e.page_id) AS total_view_page
+FROM events e
+JOIN page_hierarchy ph USING (page_id)
+GROUP BY ph.page_name
+ORDER BY total_view_page DESC
+LIMIT 3
+```
+![image](https://github.com/user-attachments/assets/73a458e8-d0e6-4438-9db7-9bcbd2028836)
+
 8. What is the number of views and cart adds for each product category?
+```Mysql
+SELECT ei.event_name,ph.product_category,COUNT(e.visit_id) AS total_view
+FROM (SELECT * FROM events WHERE event_type=2) e
+JOIN page_hierarchy ph USING (page_id)
+JOIN event_identifier ei USING (event_type)
+GROUP BY ei.event_name,ph.product_category
+```
+![image](https://github.com/user-attachments/assets/2a91c5da-c6c3-461f-ac09-0815536caa53)
+
 9. What are the top 3 products by purchases?
